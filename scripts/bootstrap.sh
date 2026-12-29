@@ -1,65 +1,46 @@
 #!/usr/bin/env bash
-# Initialize every module folder of this repo as an independent uv project
-# (Python 3.12, dev tools). Idempotent: skips modules that already have a
-# pyproject.toml. Run from anywhere on the Linux notebook:
+# One-time setup of the workspace on the Linux notebook:
+# checks tools and initializes practice/ as a uv project (Python 3.12).
+# Delivery repos are created per module with scripts/new-delivery.sh.
 #
 #   bash scripts/bootstrap.sh
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PYTHON_VERSION="3.12"
+SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$SCRIPTS/.." && pwd)"
+# shellcheck source=_common.sh
+source "$SCRIPTS/_common.sh"
 
-MODULES=(
-  "m1-llm-client"
-  "m2-validated-pipeline"
-  "m3-local-rag"
-  "m4-cloud-rag-pinecone"
-  "m5-react-agent"
-  "m6-multi-agent-supervisor"
-  "m7-production-api"
-  "m8-capstone"
-)
+require_cmd git "sudo apt install git"
+require_cmd uv "curl -LsSf https://astral.sh/uv/install.sh | sh"
 
-if ! command -v uv >/dev/null 2>&1; then
-  echo "uv not found. Install: curl -LsSf https://astral.sh/uv/install.sh | sh" >&2
-  exit 1
+PRACTICE="$ROOT/practice"
+mkdir -p "$PRACTICE" "$ROOT/deliveries"
+
+if [[ -f "$PRACTICE/pyproject.toml" ]]; then
+  echo "skip: practice/ (pyproject.toml exists)"
+else
+  echo "init: practice/"
+  # --vcs none: practice/ lives inside this workspace repo.
+  uv init --app --python "$PYTHON_VERSION" --vcs none --no-readme \
+    --name practice "$PRACTICE" >/dev/null
+  rm -f "$PRACTICE/main.py"
+  pin_python "$PRACTICE"
+  add_dev_tools "$PRACTICE"
 fi
+add_pytest_config "$PRACTICE"
 
-for module in "${MODULES[@]}"; do
-  dir="$ROOT/$module"
-  mkdir -p "$dir"
-
-  if [[ -f "$dir/pyproject.toml" ]]; then
-    echo "skip: $module (pyproject.toml exists)"
-    continue
-  fi
-
-  echo "init: $module"
-  # --vcs none: the whole course lives in one git repo (this one).
-  uv init --app --python "$PYTHON_VERSION" --vcs none --no-readme "$dir" >/dev/null
-  sed -i 's/^requires-python = .*/requires-python = ">=3.12,<3.13"/' "$dir/pyproject.toml"
-
-  (cd "$dir" && uv add --dev ruff pyright pytest pytest-asyncio >/dev/null)
-
-  if ! grep -q '^\[tool.pytest.ini_options\]' "$dir/pyproject.toml"; then
-    cat >> "$dir/pyproject.toml" <<'EOF'
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-asyncio_mode = "auto"
-asyncio_default_fixture_loop_scope = "function"
-markers = ["integration: calls real external APIs (costs credits)"]
-addopts = "-m 'not integration'"
-EOF
-  fi
-  mkdir -p "$dir/tests"
-  [[ -f "$dir/tests/__init__.py" ]] || : > "$dir/tests/__init__.py"
-
-  if [[ ! -f "$dir/.env.example" ]]; then
-    printf 'OPENAI_API_KEY=\nANTHROPIC_API_KEY=\n' > "$dir/.env.example"
-  fi
+for m in 1 2 3 4 5 6 7 8; do
+  mkdir -p "$PRACTICE/m$m"
+  [[ -f "$PRACTICE/m$m/__init__.py" ]] || : > "$PRACTICE/m$m/__init__.py"
 done
 
+if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
+  echo "docker compose: ok"
+else
+  echo "warning: docker / docker compose missing (needed from M7)" >&2
+fi
+
 echo
-echo "Done. Check one module:"
-echo "  cd $ROOT/m1-llm-client && uv run python --version"
+echo "Done. Check: cd $PRACTICE && uv run python --version"
+echo "New delivery: bash scripts/new-delivery.sh m1"

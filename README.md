@@ -1,11 +1,12 @@
 # AI Engineering — Coderhouse
 
 Workspace del curso **AI Engineering** de Coderhouse: el programa completo,
-las consignas de cada entrega y el código de los 8 módulos.
+las consignas de cada entrega, los ejercicios de práctica y las herramientas
+para trabajar con agentes. Cada entrega vive en su propio repo de GitHub.
 
 - Cómo se trabaja con agentes en este repo: [`AGENTS.md`](AGENTS.md)
 - Estado de cada módulo: [`PROGRESS.md`](PROGRESS.md)
-- Consigna de cada entrega: `mN-*/SPEC.md`
+- Consigna de cada entrega: [`specs/`](specs/)
 
 ## Arranque rápido (notebook Linux)
 
@@ -19,11 +20,12 @@ O a mano:
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh   # si no está uv
-bash scripts/bootstrap.sh                          # crea los 8 proyectos uv (Python 3.12)
-cd m1-llm-client && uv run python --version        # Python 3.12.x
+bash scripts/bootstrap.sh                          # herramientas + practice/ (Python 3.12)
+bash scripts/new-delivery.sh m1                    # crea deliveries/m1-llm-client (repo propio)
 ```
 
-Después, una sesión por módulo desde su carpeta (ver `AGENTS.md`).
+Las sesiones de Claude se abren siempre en la raíz del workspace (ver
+`AGENTS.md`).
 
 ### Herramientas del repo (Claude Code)
 
@@ -39,19 +41,27 @@ Después, una sesión por módulo desde su carpeta (ver `AGENTS.md`).
 
 ## Estructura
 
-| Carpeta | Módulo | Entrega |
-|---|---|---|
-| [`m1-llm-client/`](m1-llm-client/SPEC.md) | 1 · Conexión y abstracción de LLMs | Cliente LLM async unificado |
-| [`m2-validated-pipeline/`](m2-validated-pipeline/SPEC.md) | 2 · Orquestación con LangChain | Pipeline de extracción validado |
-| [`m3-local-rag/`](m3-local-rag/SPEC.md) | 3 · Persistencia y vector DBs | RAG local con ChromaDB |
-| [`m4-cloud-rag-pinecone/`](m4-cloud-rag-pinecone/SPEC.md) | 4 · RAG avanzado y Pinecone | RAG escalable en la nube |
-| [`m5-react-agent/`](m5-react-agent/SPEC.md) | 5 · Agentes con LangGraph | Agente ReAct con memoria |
-| [`m6-multi-agent-supervisor/`](m6-multi-agent-supervisor/SPEC.md) | 6 · Sistemas multi-agente | Orquestador con Supervisor |
-| [`m7-production-api/`](m7-production-api/SPEC.md) | 7 · Observabilidad y despliegue | API de producción + HITL |
-| [`m8-capstone/`](m8-capstone/SPEC.md) | 8 · Capstone | Sistema integrado |
+```
+ai-engineering/          # este repo: práctica + orquestación
+  specs/                 # consigna oficial + rúbrica de cada entrega
+  practice/m1 … m8/      # ejercicios de clase (un proyecto uv)
+  scripts/               # bootstrap.sh, new-delivery.sh
+  .claude/               # /tutor, /test, /rubric
+  deliveries/            # ignorado: un repo git propio por entrega
+```
 
-Cada carpeta es un proyecto `uv` independiente. Cada entrega se publica en
-su propio repo de GitHub con `git subtree split` (ver `AGENTS.md`).
+| Módulo | Consigna | Entrega |
+|---|---|---|
+| 1 · Conexión y abstracción de LLMs | [`specs/m1.md`](specs/m1.md) | `deliveries/m1-llm-client/` |
+| 2 · Orquestación con LangChain | [`specs/m2.md`](specs/m2.md) | `deliveries/m2-validated-pipeline/` |
+| 3 · Persistencia y vector DBs | [`specs/m3.md`](specs/m3.md) | `deliveries/m3-local-rag/` |
+| 4 · RAG avanzado y Pinecone | [`specs/m4.md`](specs/m4.md) | `deliveries/m4-cloud-rag-pinecone/` |
+| 5 · Agentes con LangGraph | [`specs/m5.md`](specs/m5.md) | `deliveries/m5-react-agent/` |
+| 6 · Sistemas multi-agente | [`specs/m6.md`](specs/m6.md) | `deliveries/m6-multi-agent-supervisor/` |
+| 7 · Observabilidad y despliegue | [`specs/m7.md`](specs/m7.md) | `deliveries/m7-production-api/` |
+| 8 · Capstone | [`specs/m8.md`](specs/m8.md) | `deliveries/m8-capstone/` |
+
+Las URLs de los repos de entrega se anotan en [`PROGRESS.md`](PROGRESS.md).
 
 ## Sobre el curso
 
@@ -120,7 +130,7 @@ Construir la capa base para hablar con LLMs con asyncio y los SDKs oficiales.
 - Factory Pattern para elegir proveedor en runtime. Pydantic con `SecretStr`.
 
 **Entrega:** cliente LLM async unificado (OpenAI + Anthropic) con streaming,
-manager y resiliencia. → [`SPEC`](m1-llm-client/SPEC.md)
+manager y resiliencia. → [`SPEC`](specs/m1.md)
 
 ## Módulo 2 · Encadenamiento lógico: orquestación con LangChain
 
@@ -146,7 +156,7 @@ Cadenas predecibles con LangChain y LCEL.
   `json.loads`.
 
 **Entrega:** pipeline que extrae entidades técnicas de texto libre con
-salida validada. → [`SPEC`](m2-validated-pipeline/SPEC.md)
+salida validada. → [`SPEC`](specs/m2.md)
 
 ## Módulo 3 · Persistencia de datos y vector DBs
 
@@ -171,7 +181,7 @@ Memoria de largo plazo con RAG básico y una base vectorial local.
   Metadatos para filtrar y citar. IDs deterministas por hash.
 
 **Entrega:** RAG local con ingesta idempotente, grounding ("No lo sé") y
-fuentes. → [`SPEC`](m3-local-rag/SPEC.md)
+fuentes. → [`SPEC`](specs/m3.md)
 
 ## Módulo 4 · Escalabilidad documental: RAG avanzado y Pinecone
 
@@ -194,7 +204,7 @@ Escala y precisión de recuperación con Pinecone y técnicas avanzadas.
   cross-encoders sobre el top-k.
 
 **Entrega:** RAG en Pinecone con recuperador híbrido y evaluación
-Recall@5/Precision@5. → [`SPEC`](m4-cloud-rag-pinecone/SPEC.md)
+Recall@5/Precision@5. → [`SPEC`](specs/m4.md)
 
 ## Módulo 5 · Razonamiento autónomo: agentes con LangGraph
 
@@ -222,7 +232,7 @@ Agentes que razonan en ciclos y usan herramientas.
   time travel, HITL. Resumir el estado cuando crece.
 
 **Entrega:** agente ReAct con tool propia y memoria persistente en SQLite.
-→ [`SPEC`](m5-react-agent/SPEC.md)
+→ [`SPEC`](specs/m5.md)
 
 ## Módulo 6 · Sistemas multi-agente
 
@@ -247,7 +257,7 @@ Agentes que colaboran y se especializan.
   escribir, consistencia eventual. Nada de estado global mutable.
 
 **Entrega:** supervisor que coordina investigador y analista con parada y
-validación. → [`SPEC`](m6-multi-agent-supervisor/SPEC.md)
+validación. → [`SPEC`](specs/m6.md)
 
 ## Módulo 7 · Producción y robustez: observabilidad, costos y despliegue
 
@@ -274,14 +284,14 @@ Observabilidad, control de costos y despliegue asíncrono.
 - Human-in-the-loop antes de acciones críticas.
 
 **Entrega:** API FastAPI + Redis sobre el orquestador de M6, con trazas y
-HITL. → [`SPEC`](m7-production-api/SPEC.md)
+HITL. → [`SPEC`](specs/m7.md)
 
 ## Módulo 8 · Capstone
 
 Integrar RAG (M3/M4), Supervisor (M6) y API/Redis/trazas (M7) en un sistema
 que resuelva una tarea compleja con conocimiento específico, razonamiento
 multi-paso, API documentada y trazabilidad completa. Se levanta con un solo
-comando. No pide CI/CD ni nube. → [`SPEC`](m8-capstone/SPEC.md)
+comando. No pide CI/CD ni nube. → [`SPEC`](specs/m8.md)
 
 ---
 

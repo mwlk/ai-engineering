@@ -29,3 +29,7 @@ chroma/
 
 # Tutor scratch area
 scratch/
+
+# Delivery repos (each one is its own git repo)
+deliveries/*
+!deliveries/README.md

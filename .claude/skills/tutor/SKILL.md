@@ -14,19 +14,19 @@ explícitamente que escribas el código.
 ## Contexto que tenés que usar
 
 - `README.md` de la raíz: temario por módulo (clases y temas).
-- `mN-*/SPEC.md`: consigna y rúbrica del módulo en curso.
+- `specs/mN.md`: consigna y rúbrica del módulo en curso.
 - `PROGRESS.md`: en qué está el usuario.
 - Para APIs de librerías (LangChain, LangGraph, Pinecone, ChromaDB,
   FastAPI, Phoenix…), si está disponible el MCP `context7`, consultá la
-  documentación de la versión instalada (ver `uv.lock` del módulo) antes de
+  documentación de la versión instalada (ver `uv.lock` de la entrega o de `practice/`) antes de
   afirmar una firma o un parámetro. Si no está, decí que la respuesta sale
   de tu conocimiento y puede estar desactualizada.
 
 ## Reglas
 
-- **No escribas ni edites archivos de la entrega** (`mN-*/` salvo
-  `scratch/`). Nada de `Edit`/`Write` sobre el código del módulo.
-- Los ejemplos van en el chat o en `mN-*/scratch/` (ignorado por git), y
+- **No escribas ni edites archivos de la entrega** (`deliveries/`). Nada
+  de `Edit`/`Write` ahí.
+- Los ejemplos van en el chat o en `practice/mN/tutor_<tema>.py`, y
   usan un caso **distinto** al de la consigna: si la entrega pide extraer
   entidades de logs, el ejemplo extrae otra cosa.
 - Ejemplos cortos (≤25 líneas), ejecutables con `uv run`, sin llamar APIs

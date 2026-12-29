@@ -5,17 +5,17 @@ Estado vivo del curso. Cada sesión actualiza su sección al cerrar
 
 Estados: `todo` · `in-progress` · `review` · `delivered`
 
-| Módulo | Estado | Entrega (URL) |
-|---|---|---|
-| Setup | todo | — |
-| M1 · llm-client | todo | — |
-| M2 · validated-pipeline | todo | — |
-| M3 · local-rag | todo | — |
-| M4 · cloud-rag-pinecone | todo | — |
-| M5 · react-agent | todo | — |
-| M6 · multi-agent-supervisor | todo | — |
-| M7 · production-api | todo | — |
-| M8 · capstone | todo | — |
+| Módulo | Estado | Repo de entrega | Última /rubric |
+|---|---|---|---|
+| Setup | todo | — | — |
+| M1 · llm-client | todo | — | — |
+| M2 · validated-pipeline | todo | — | — |
+| M3 · local-rag | todo | — | — |
+| M4 · cloud-rag-pinecone | todo | — | — |
+| M5 · react-agent | todo | — | — |
+| M6 · multi-agent-supervisor | todo | — | — |
+| M7 · production-api | todo | — | — |
+| M8 · capstone | todo | — | — |
 
 ## Plantilla de entrada
 
@@ -29,13 +29,23 @@ Estados: `todo` · `in-progress` · `review` · `delivered`
 
 ## Setup
 
-### 2026-12-28
-- Hecho: esqueleto del repo armado en Windows (README, AGENTS, SPEC por
-  módulo, `scripts/bootstrap.sh`). Sin proyectos `uv` todavía.
+### 2026-12-29
+- Decisiones: el workspace (`ai-engineering`) es práctica + orquestación;
+  cada entrega es un repo propio en `deliveries/` (ignorado acá).
+  Consignas en `specs/`. Ejercicios de clase en `practice/`.
 - Pendiente / próximo paso: clonar en la notebook y correr la sesión de
-  setup (AGENTS.md → 0 · Setup).
+  setup (AGENTS.md → 0 · Setup). Scripts sin probar en Linux todavía.
+
+### 2026-12-28
+- Hecho: esqueleto del repo armado en Windows.
 
 ## M1 · llm-client
+
+### 2026-12-29
+- Hecho: `specs/m1.md` actualizada con la consigna oficial de la
+  Pre-entrega 1 (`ModelConfig`, `generate()` + `stream()`, `LLM_PROVIDER`).
+- Pendiente / próximo paso: ejercicio de clase `LLMFactory` en
+  `practice/m1/`, después arranque de entrega (`new-delivery.sh m1`).
 
 ## M2 · validated-pipeline
 
