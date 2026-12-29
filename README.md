@@ -1,0 +1,296 @@
+# AI Engineering — Coderhouse
+
+Workspace del curso **AI Engineering** de Coderhouse: el programa completo,
+las consignas de cada entrega y el código de los 8 módulos.
+
+- Cómo se trabaja con agentes en este repo: [`AGENTS.md`](AGENTS.md)
+- Estado de cada módulo: [`PROGRESS.md`](PROGRESS.md)
+- Consigna de cada entrega: `mN-*/SPEC.md`
+
+## Arranque rápido (notebook Linux)
+
+```bash
+git clone <url-de-este-repo> ~/ai-engineering
+cd ~/ai-engineering
+claude    # y pedir: "Hacé la sesión de setup del AGENTS.md"
+```
+
+O a mano:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh   # si no está uv
+bash scripts/bootstrap.sh                          # crea los 8 proyectos uv (Python 3.12)
+cd m1-llm-client && uv run python --version        # Python 3.12.x
+```
+
+Después, una sesión por módulo desde su carpeta (ver `AGENTS.md`).
+
+## Estructura
+
+| Carpeta | Módulo | Entrega |
+|---|---|---|
+| [`m1-llm-client/`](m1-llm-client/SPEC.md) | 1 · Conexión y abstracción de LLMs | Cliente LLM async unificado |
+| [`m2-validated-pipeline/`](m2-validated-pipeline/SPEC.md) | 2 · Orquestación con LangChain | Pipeline de extracción validado |
+| [`m3-local-rag/`](m3-local-rag/SPEC.md) | 3 · Persistencia y vector DBs | RAG local con ChromaDB |
+| [`m4-cloud-rag-pinecone/`](m4-cloud-rag-pinecone/SPEC.md) | 4 · RAG avanzado y Pinecone | RAG escalable en la nube |
+| [`m5-react-agent/`](m5-react-agent/SPEC.md) | 5 · Agentes con LangGraph | Agente ReAct con memoria |
+| [`m6-multi-agent-supervisor/`](m6-multi-agent-supervisor/SPEC.md) | 6 · Sistemas multi-agente | Orquestador con Supervisor |
+| [`m7-production-api/`](m7-production-api/SPEC.md) | 7 · Observabilidad y despliegue | API de producción + HITL |
+| [`m8-capstone/`](m8-capstone/SPEC.md) | 8 · Capstone | Sistema integrado |
+
+Cada carpeta es un proyecto `uv` independiente. Cada entrega se publica en
+su propio repo de GitHub con `git subtree split` (ver `AGENTS.md`).
+
+## Sobre el curso
+
+Forma desarrolladores para diseñar y operar sistemas de IA de nivel
+producción en Python 3.12. Avanza por capas:
+
+1. clientes de LLM asíncronos;
+2. cadenas con LangChain/LCEL;
+3. RAG local (ChromaDB) y en la nube (Pinecone);
+4. agentes cíclicos con LangGraph y sistemas multi-agente con Supervisor;
+5. observabilidad, API con FastAPI + Redis y Human-in-the-loop;
+6. un capstone que integra todo.
+
+Tres ejes: **orquestación lógica**, **memoria persistente** (vectorial y
+checkpoints) y **despliegue escalable** (async, colas, trazas).
+
+### Requisitos previos
+
+- Python intermedio: POO (clases, herencia), decoradores, tipado básico.
+- Saber estructurar un proyecto en módulos; idea de *future*/promesa.
+- Disposición para el estilo declarativo de LangChain y la programación
+  asíncrona.
+
+### Evaluación
+
+- M1–M7 cierran con una **pre-entrega**; M8 es la **entrega final**.
+- Todo se entrega como **código en un repo de GitHub**. Sin PDFs ni informes:
+  la documentación va en el `README.md` de la entrega.
+- Rúbrica ponderada sobre 100 puntos. **Se aprueba con 70.**
+
+### Principios que atraviesan todo el curso
+
+- Todo I/O (LLMs, bases) es `async`. Nunca clientes sync dentro de
+  `async def`; si no hay alternativa, `asyncio.to_thread()`.
+- Timeouts y límites de concurrencia desde el día uno (`asyncio.timeout`,
+  `asyncio.Semaphore`).
+- Pydantic como contrato en entradas, salidas, configuración y tools.
+- Mismo modelo de embeddings para indexar y consultar.
+- Secretos en `.env`, nunca en el repo; se commitea `.env.example`.
+- Medir en vez de ajustar por intuición: métricas de recuperación y trazas.
+- Observabilidad activa desde el desarrollo, no recién al desplegar.
+
+---
+
+## Módulo 1 · La interfaz base: conexión y abstracción de LLMs
+
+Construir la capa base para hablar con LLMs con asyncio y los SDKs oficiales.
+
+**Clases**
+1. Arquitectura asíncrona con Python 3.12
+2. Abstracción de clientes y configuración robusta
+
+**Temas**
+- Por qué asyncio en IA: el tiempo se va esperando I/O. Concurrencia
+  cooperativa, no paralelismo.
+- Corrutinas, event loop, Tasks. `asyncio.run()` como entrada única;
+  `get_running_loop()` en vez de `get_event_loop()`.
+- `gather(..., return_exceptions=True)`, `TaskGroup`, `asyncio.timeout()`,
+  `Semaphore` contra el 429.
+- Anti-patrones: async para CPU-bound (usar `multiprocessing`), bloquear el
+  loop con `time.sleep`.
+- Streaming con generadores async, Time to First Token, entrega por SSE o
+  WebSockets.
+- Por qué abstraer clientes: acoplamiento, testing/mocking, SDKs
+  inconsistentes (`choices[0].message` vs `content[0].text`).
+- Factory Pattern para elegir proveedor en runtime. Pydantic con `SecretStr`.
+
+**Entrega:** cliente LLM async unificado (OpenAI + Anthropic) con streaming,
+manager y resiliencia. → [`SPEC`](m1-llm-client/SPEC.md)
+
+## Módulo 2 · Encadenamiento lógico: orquestación con LangChain
+
+Cadenas predecibles con LangChain y LCEL.
+
+**Clases**
+1. Arquitectura de cadenas con LCEL y runnables
+2. Validación estructurada y resiliencia en cadenas
+
+**Temas**
+- LCEL: composición con `|`, con async, streaming, paralelismo y tracing.
+- Protocolo Runnable: `invoke`/`ainvoke`, `batch`/`abatch`,
+  `stream`/`astream`.
+- `PromptTemplate | ChatModel | OutputParser`;
+  `ChatPromptTemplate.from_messages`.
+- `RunnablePassthrough`, lambdas como Runnables, `RunnableParallel` (tarda
+  lo que la rama más lenta), `abatch`.
+- Errores comunes: string donde va dict, olvidar `StrOutputParser`.
+- Salidas estructuradas: validación sintáctica, estructural y semántica;
+  `with_structured_output()` (tool calling o JSON mode).
+- Resiliencia: errores transitorios vs de formato, retries con backoff,
+  fallbacks a otro modelo, no reintentar errores permanentes, no confiar en
+  `json.loads`.
+
+**Entrega:** pipeline que extrae entidades técnicas de texto libre con
+salida validada. → [`SPEC`](m2-validated-pipeline/SPEC.md)
+
+## Módulo 3 · Persistencia de datos y vector DBs
+
+Memoria de largo plazo con RAG básico y una base vectorial local.
+
+**Clases**
+1. Embeddings y similitud
+2. Estrategias de chunking y preprocesamiento
+3. Persistencia local con ChromaDB: CRUD
+
+**Temas**
+- Búsqueda por keywords vs semántica.
+- Embeddings densos (1536–3072 dims); estáticos (Word2Vec, GloVe) vs
+  contextuales (BERT, Ada, Voyage). `text-embedding-3-small` = 1536 dims.
+- Similitud coseno (estándar en RAG), L2, producto punto.
+- Usos: búsqueda semántica, deduplicación, clasificación zero-shot.
+- Trampas: negación, límite de tokens, nunca mezclar modelos, domain shift.
+- Preprocesamiento: limpiar headers/footers, saltos y basura.
+- Chunking: tamaño fijo, Recursive Character Splitting, overlap; medir en
+  tokens con `tiktoken`.
+- ChromaDB persistente: `upsert`, `get()`, `query()`, update, delete.
+  Metadatos para filtrar y citar. IDs deterministas por hash.
+
+**Entrega:** RAG local con ingesta idempotente, grounding ("No lo sé") y
+fuentes. → [`SPEC`](m3-local-rag/SPEC.md)
+
+## Módulo 4 · Escalabilidad documental: RAG avanzado y Pinecone
+
+Escala y precisión de recuperación con Pinecone y técnicas avanzadas.
+
+**Clases**
+1. Pinecone Serverless: persistencia vectorial en la nube
+2. Ingesta masiva y metadatos avanzados
+3. Métricas y recuperación híbrida
+
+**Temas**
+- Pinecone Serverless: cómputo y almacenamiento separados, autoescala.
+- Index (dimensión y métrica = modelo de embeddings), namespaces
+  (multi-tenancy, entornos), metadatos JSON.
+- Batch upsert de 100–200 vectores. Filtros `$eq`, `$in` por tenant,
+  fecha, categoría. Riesgo de schema drift.
+- Métricas: Precision, Recall, Recall@k, F1.
+- Búsqueda híbrida: BM25 (nombres, códigos de error) + embeddings.
+- Reciprocal Rank Fusion (no sumar scores crudos). Re-ranking con
+  cross-encoders sobre el top-k.
+
+**Entrega:** RAG en Pinecone con recuperador híbrido y evaluación
+Recall@5/Precision@5. → [`SPEC`](m4-cloud-rag-pinecone/SPEC.md)
+
+## Módulo 5 · Razonamiento autónomo: agentes con LangGraph
+
+Agentes que razonan en ciclos y usan herramientas.
+
+**Clases**
+1. Arquitectura de grafos: nodos, aristas y estado
+2. Tool calling con LangChain
+3. Ciclos ReAct y checkpoints
+
+**Temas**
+- De DAGs a grafos con ciclos y estado.
+- State (`TypedDict`/`MessagesState`), actualizaciones parciales, reducer
+  `add_messages` con `Annotated`.
+- Nodos chicos y de una responsabilidad; `add_edge`,
+  `add_conditional_edges`, `START`/`END`, `compile()`.
+- No meter clientes en el estado. Ejemplos: retry con escalado a humano,
+  bucle escritor ↔ crítico con freno.
+- Tool calling: el modelo pide, la app ejecuta. Contrato: nombre,
+  descripción, esquemas. `@tool` + `args_schema` Pydantic. Mínimo
+  privilegio, nada de SQL crudo del LLM. Errores vuelven al LLM como string.
+- ReAct: Reason → Act → Observe. `ToolNode`, `tools_condition`,
+  `bind_tools()`, `recursion_limit`.
+- Checkpointers (SQLite, Redis, memoria): snapshot por nodo, `thread_id`,
+  time travel, HITL. Resumir el estado cuando crece.
+
+**Entrega:** agente ReAct con tool propia y memoria persistente en SQLite.
+→ [`SPEC`](m5-react-agent/SPEC.md)
+
+## Módulo 6 · Sistemas multi-agente
+
+Agentes que colaboran y se especializan.
+
+**Clases**
+1. Topologías: colaboración vs jerarquía
+2. Patrón Supervisor para delegación dinámica
+3. Estado compartido y comunicación asíncrona
+
+**Temas**
+- Topología = autoridad, distribución del estado, canales.
+- Jerarquía (Supervisor): control y modularidad; cuello de botella.
+  Para workflows deterministas y seguridad crítica.
+- Peer-to-peer (Blackboard, coreografía): resiliencia y paralelismo;
+  riesgo de caos y bucles. Para problemas exploratorios.
+- Anti-patrones: supervisor todólogo, sin contratos de interfaz, bucle
+  crítico ↔ refinador sin contador.
+- Supervisor en LangGraph: analiza estado, rutea, valida. Modelo caro para
+  supervisar, livianos para especialistas.
+- Aislamiento de escritura por agente, validación Pydantic antes de
+  escribir, consistencia eventual. Nada de estado global mutable.
+
+**Entrega:** supervisor que coordina investigador y analista con parada y
+validación. → [`SPEC`](m6-multi-agent-supervisor/SPEC.md)
+
+## Módulo 7 · Producción y robustez: observabilidad, costos y despliegue
+
+Observabilidad, control de costos y despliegue asíncrono.
+
+**Clases**
+1. Observabilidad y trazado: Arize Phoenix y LangSmith
+2. Escalabilidad asíncrona con FastAPI y Redis
+
+**Temas**
+- "Éxito silencioso": 200 OK con alucinaciones o tools ignoradas.
+- Trace, Span, Run. Spans para aislar cuellos de botella.
+- Phoenix: open source, local-first, OpenInference sobre OpenTelemetry,
+  `localhost:6006`. LangSmith: plug-and-play con LCEL/LangGraph, datasets,
+  Prompt Hub.
+- Latencia por percentiles (p50/p95/p99). Costo por tokens.
+- Evals / LLM-as-a-Judge: Faithfulness, Answer Relevance, Context
+  Precision. Muchas veces el problema es el recall, no el prompt.
+- Procesamiento desacoplado: FastAPI devuelve Job ID, Redis como broker,
+  worker ejecuta el grafo, cliente hace polling. Los agentes tardan
+  30–120 s.
+- Errores: IA dentro del endpoint, no guardar PENDING antes de encolar,
+  llamadas sync en endpoints, no marcar FAILED.
+- Human-in-the-loop antes de acciones críticas.
+
+**Entrega:** API FastAPI + Redis sobre el orquestador de M6, con trazas y
+HITL. → [`SPEC`](m7-production-api/SPEC.md)
+
+## Módulo 8 · Capstone
+
+Integrar RAG (M3/M4), Supervisor (M6) y API/Redis/trazas (M7) en un sistema
+que resuelva una tarea compleja con conocimiento específico, razonamiento
+multi-paso, API documentada y trazabilidad completa. Se levanta con un solo
+comando. No pide CI/CD ni nube. → [`SPEC`](m8-capstone/SPEC.md)
+
+---
+
+## Material complementario
+
+- **Glosario:** Asyncio, RAG, LCEL, Vector Database, LangGraph, Tool
+  Calling, Observabilidad, Agentic Workflow, Chunking, Re-ranking.
+- **Profundización:** event loop vs threading y el GIL; re-rankers,
+  Parent Document Retrieval, chunks small-to-big; grafos vs cadenas y
+  checkpoints para procesos largos.
+- **Regla práctica:** flujo lineal o árbol de decisión fijo → LCEL (M2).
+  La IA razona en ciclo, usa tools y se corrige → LangGraph (M5).
+- **ChromaDB antes que Pinecone:** prototipo y tests locales sin costo;
+  Pinecone cuando hace falta escala y alta disponibilidad.
+
+## Desarrollo
+
+Desde la carpeta de cada módulo:
+
+```bash
+uv run ruff check . && uv run ruff format --check .
+uv run pyright
+uv run pytest
+```
