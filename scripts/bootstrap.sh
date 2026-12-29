@@ -41,6 +41,20 @@ for module in "${MODULES[@]}"; do
 
   (cd "$dir" && uv add --dev ruff pyright pytest pytest-asyncio >/dev/null)
 
+  if ! grep -q '^\[tool.pytest.ini_options\]' "$dir/pyproject.toml"; then
+    cat >> "$dir/pyproject.toml" <<'EOF'
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["integration: calls real external APIs (costs credits)"]
+addopts = "-m 'not integration'"
+EOF
+  fi
+  mkdir -p "$dir/tests"
+  [[ -f "$dir/tests/__init__.py" ]] || : > "$dir/tests/__init__.py"
+
   if [[ ! -f "$dir/.env.example" ]]; then
     printf 'OPENAI_API_KEY=\nANTHROPIC_API_KEY=\n' > "$dir/.env.example"
   fi

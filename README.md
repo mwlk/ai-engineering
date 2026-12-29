@@ -25,6 +25,18 @@ cd m1-llm-client && uv run python --version        # Python 3.12.x
 
 Después, una sesión por módulo desde su carpeta (ver `AGENTS.md`).
 
+### Herramientas del repo (Claude Code)
+
+- `/tutor explicá <tema>` · `/tutor pista` · `/tutor revisá <archivo>` ·
+  `/tutor quiz <mN>`: aprender sin que te escriban la entrega.
+- `/test [archivo|comportamiento]`: escribe y corre tests sin llamar APIs
+  reales (LLMs, Pinecone, Redis simulados), priorizando lo que evalúa la
+  rúbrica.
+- `/rubric [mN]`: corrección estricta contra la rúbrica del módulo, con
+  puntaje estimado sobre 100 y qué arreglar primero.
+- Recomendado: autorizar el MCP `context7` (`/mcp`) para tener la
+  documentación al día de LangChain, LangGraph, Pinecone, etc.
+
 ## Estructura
 
 | Carpeta | Módulo | Entrega |

@@ -13,6 +13,11 @@ ai-engineering/
   CLAUDE.md          # importa AGENTS.md (Claude Code lo lee solo)
   PROGRESS.md        # estado por módulo, decisiones, pendientes, handoff
   scripts/bootstrap.sh
+  .claude/
+    agents/rubric-reviewer.md  # corrector por rúbrica (solo lectura)
+    skills/rubric/SKILL.md     # /rubric [mN]
+    skills/tutor/SKILL.md      # /tutor: explicar, pistas, revisar, quiz
+    skills/test/               # /test: tests sin APIs reales + recetas por capa
   m1-llm-client/ … m8-capstone/
     SPEC.md          # consigna + rúbrica + checklist (no tocar salvo error)
     README.md        # README de la entrega (lo escribe la sesión del módulo)
@@ -73,15 +78,40 @@ Ciclo:
 Si la sesión se corta a la mitad, el paso 6 es obligatorio antes de cerrar:
 la próxima sesión arranca leyendo `PROGRESS.md`, no el chat viejo.
 
+### 1b · Sesión de estudio (tutor)
+
+En la carpeta del módulo, cuando el usuario quiere aprender en vez de que
+el agente implemente. Prompts:
+
+> /tutor explicá TaskGroup
+> /tutor pista
+> /tutor revisá app/worker.py
+> /tutor quiz m5
+
+- El tutor no escribe ni edita código de la entrega. Ejemplos en el chat o
+  en `mN-*/scratch/` (ignorado), con un caso distinto al de la consigna.
+- Usa `context7` (si está autorizado) para la documentación de la versión
+  instalada de cada librería.
+- Se puede alternar: estudiar con `/tutor`, implementar el usuario, pedir
+  `/tutor revisá`, y al final `/rubric`.
+
 ### 2 · Sesión de revisión (antes de entregar)
 
 En la carpeta del módulo. Prompt:
 
-> Revisá M1 contra su SPEC.md antes de entregar.
+> /rubric
 
-- Usar el subagente `reviewer` (no autorevisión).
-- Recorrer la rúbrica criterio por criterio y el checklist del SPEC.
-- Salida: lista de faltantes ordenada por peso en la rúbrica. Sin editar.
+(o `/rubric m1` desde cualquier carpeta).
+
+- La skill `/rubric` (`.claude/skills/rubric/`) delega en el subagente
+  `rubric-reviewer` (`.claude/agents/rubric-reviewer.md`). No autorevisión.
+- El subagente corre ruff/pyright/pytest, recorre la rúbrica y el checklist
+  del SPEC con evidencia `archivo:línea`, y estima el puntaje sobre 100
+  (aprueba con 70). Nunca llama APIs reales ni edita código.
+- Salida: puntaje por criterio y faltantes ordenados por puntos
+  recuperables. Se anota el puntaje en `PROGRESS.md`.
+- Para bugs y seguridad más allá de la rúbrica: subagente `reviewer` global.
+- Se puede correr en cualquier momento del módulo, no solo al final.
 
 ### 3 · Sesión de entrega
 
@@ -143,6 +173,10 @@ uv run pytest
 ```
 
 - Los tests no llaman APIs reales: mockear clientes o simular latencia.
+  Para escribirlos, `/test` (recetas por capa en
+  `.claude/skills/test/recipes.md`).
+- Tests que sí llaman APIs reales: `@pytest.mark.integration`. No corren
+  por defecto; a mano con `uv run pytest -m integration` (gasta créditos).
 - Una corrida contra la API real (`uv run main.py`) gasta créditos: la
   dispara el usuario o se hace con su OK.
 
